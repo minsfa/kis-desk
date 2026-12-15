@@ -85,7 +85,7 @@ def _order(c: KisClient, side: str, code: str, qty: int,
         log_event("order", mode="dry-run", **plan)
         return {"dry_run": True, **plan}
 
-    data = c.post(ORDER_PATH, s.tr(side), body, use_hashkey=True)
+    data = c.post(ORDER_PATH, s.tr(side), body)
     ok = str(data.get("rt_cd", "1")) == "0"
     out = data.get("output", {}) or {}
     result = {
@@ -125,7 +125,7 @@ def cancel(c: KisClient, order_no: str, org_no: str, qty: int = 0,
     if s.dry_run or not live:
         log_event("cancel", mode="dry-run", **plan)
         return {"dry_run": True, **plan}
-    data = c.post(CANCEL_PATH, s.tr("cancel"), body, use_hashkey=True)
+    data = c.post(CANCEL_PATH, s.tr("cancel"), body)
     res = {"dry_run": False, "ok": str(data.get("rt_cd", "1")) == "0",
            "msg": data.get("msg1"), **plan}
     log_event("cancel", mode="live", **res)
@@ -162,7 +162,7 @@ def modify(c: KisClient, order_no: str, org_no: str, price: int = 0, qty: int = 
     if s.dry_run or not live:
         log_event("modify", mode="dry-run", **plan)
         return {"dry_run": True, **plan}
-    data = c.post(CANCEL_PATH, s.tr("cancel"), body, use_hashkey=True)
+    data = c.post(CANCEL_PATH, s.tr("cancel"), body)
     out = data.get("output", {}) or {}
     res = {"dry_run": False, "ok": str(data.get("rt_cd", "1")) == "0",
            "order_no_new": out.get("ODNO"), "org_no_new": out.get("KRX_FWDG_ORD_ORGNO"),
