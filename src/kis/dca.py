@@ -25,7 +25,7 @@ DIR = PROJECT_ROOT / "data" / "dca"
 LEDGER = DIR / "ledger.csv"
 
 # ---- 튜닝 ----
-BUDGET_USD = 660.0                         # 월 예산(100만원 ≈ $660)
+BUDGET_USD = 270.0                         # 월 예산(≈40만원, POLICY §7 오일 DCA 기본 $270)
 # (티커, 주문거래소 OVRS_EXCG_CD, 기본비중). 주문/잔고는 이 코드(NASD/NYSE/AMEX),
 # 시세조회(_us_closes/get_price)는 US_EXCH로 시세코드(NAS/NYS/AMS)로 변환해 사용.
 UNIVERSE = [("XLE", "AMEX", 0.70), ("XOM", "NYSE", 0.30)]

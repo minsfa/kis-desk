@@ -131,7 +131,7 @@ def _order(c: KisClient, side: str, symb: str, qty: int, price: float,
         log_event("us_order", mode="dry-run", **plan)
         return {"dry_run": True, **plan}
 
-    data = c.post(ORDER_PATH, tr_id, body, use_hashkey=True)
+    data = c.post(ORDER_PATH, tr_id, body)
     ok = str(data.get("rt_cd", "1")) == "0"
     out = data.get("output", {}) or {}
     res = {"dry_run": False, "ok": ok, "order_no": out.get("ODNO"),
@@ -155,7 +155,7 @@ def cancel(c: KisClient, symb: str, order_no: str, qty: int, excg: str = "NASD",
         log_event("us_cancel", mode="dry-run", **plan)
         return {"dry_run": True, **plan}
     d = c.post(ORDER_PATH.replace("/order", "/order-rvsecncl"), s.tr_us("cancel"),
-               body, use_hashkey=True)
+               body)
     res = {"dry_run": False, "ok": str(d.get("rt_cd", "1")) == "0",
            "msg": d.get("msg1"), **plan}
     log_event("us_cancel", mode="live", **res)

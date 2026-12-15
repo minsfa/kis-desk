@@ -1,4 +1,4 @@
-"""REST 공통 클라이언트 — 인증 헤더, rate limit, hashkey.
+"""REST 공통 클라이언트 — 인증 헤더, rate limit.
 
 모든 KIS 호출은 이 클라이언트를 거친다. tr_id/tr_cont 는 호출부에서 지정.
 """
@@ -43,30 +43,17 @@ class KisClient:
             h.update(extra)
         return h
 
-    def hashkey(self, body: dict) -> str:
-        """주문 body 서명용 hashkey 발급."""
-        self._throttle()
-        url = f"{self.s.host}/uapi/hashkey"
-        h = {
-            "content-type": "application/json; charset=utf-8",
-            "appkey": self.s.app_key,
-            "appsecret": self.s.app_secret,
-        }
-        r = requests.post(url, headers=h, json=body, timeout=10)
-        r.raise_for_status()
-        return r.json()["HASH"]
-
     def get(self, path: str, tr_id: str, params: dict, tr_cont: str = "") -> dict:
         self._throttle()
         url = f"{self.s.host}{path}"
         r = requests.get(url, headers=self._headers(tr_id, tr_cont), params=params, timeout=10)
         return self._handle(r, op=f"GET {path}", tr_id=tr_id)
 
-    def post(self, path: str, tr_id: str, body: dict, use_hashkey: bool = False) -> dict:
+    def post(self, path: str, tr_id: str, body: dict) -> dict:
+        # hashkey는 KIS가 폐지(EGW00318 "Hashkey는 더이상 사용하지 않습니다", 2026-12 확인) — 보내지 않는다.
         self._throttle()
         url = f"{self.s.host}{path}"
-        extra = {"hashkey": self.hashkey(body)} if use_hashkey else None
-        r = requests.post(url, headers=self._headers(tr_id, extra=extra), json=body, timeout=10)
+        r = requests.post(url, headers=self._headers(tr_id), json=body, timeout=10)
         return self._handle(r, op=f"POST {path}", tr_id=tr_id)
 
     def _handle(self, r: requests.Response, op: str, tr_id: str) -> dict:
